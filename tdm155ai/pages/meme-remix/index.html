@@ -1,0 +1,498 @@
+<title>Meme Remix Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: each template gets a sticky column with the original; its remixes scroll beside it in order. */
+:root {
+  --paper: #f6f4f3; --panel: #ffffff; --ink: #1c1718; --muted: #6a6163; --line: #e3dcdc;
+  --crimson: #a51c30; --crimson-soft: #f6e3e5;
+  --ok: #2f6b3f; --ok-soft: #e2efe4; --warn: #8a5a00; --warn-soft: #f6ecd6; --bad: #a51c30; --bad-soft: #f6e3e5;
+  --display: "Anton", Impact, "Arial Narrow Bold", sans-serif;
+  --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #141112; --panel: #1d191a; --ink: #eee8e8; --muted: #a59a9c; --line: #342d2f;
+  --crimson: #e2566a; --crimson-soft: #3a1d22;
+  --ok: #82c492; --ok-soft: #1c2e21; --warn: #e0b35c; --warn-soft: #33291a; --bad: #e2566a; --bad-soft: #3a1d22;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #141112; --panel: #1d191a; --ink: #eee8e8; --muted: #a59a9c; --line: #342d2f;
+  --crimson: #e2566a; --crimson-soft: #3a1d22;
+  --ok: #82c492; --ok-soft: #1c2e21; --warn: #e0b35c; --warn-soft: #33291a; --bad: #e2566a; --bad-soft: #3a1d22;
+  color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--paper); color: var(--ink); font: 400 1rem/1.55 var(--body); margin: 0; }
+.wrap { max-width: 72rem; margin: 0 auto; padding-inline: 1rem; padding-block: 2.5rem 4rem; }
+a { color: var(--crimson); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--crimson); outline-offset: 3px; }
+.eyebrow { font: 500 .72rem/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+
+.mast { display: grid; gap: 1rem; padding-bottom: 2rem; border-bottom: 3px solid var(--ink); }
+.mast h1 { font: 400 clamp(2.6rem, 8vw, 5.4rem)/.95 var(--display); text-transform: uppercase; letter-spacing: .01em; margin: 0; text-wrap: balance; }
+.mast h1 em { font-style: normal; color: var(--crimson); }
+.lede { max-width: 40rem; margin: 0; color: var(--ink); }
+.facts { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin: 0; padding: 0; list-style: none; font: .85rem var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.facts b { color: var(--ink); font-weight: 500; }
+nav.jump { display: flex; flex-wrap: wrap; gap: .5rem; }
+nav.jump a { font: 500 .85rem var(--body); text-decoration: none; color: var(--ink); border: 1px solid var(--line); background: var(--panel); padding: .35rem .8rem; border-radius: 999px; }
+nav.jump a:hover { border-color: var(--crimson); color: var(--crimson); }
+
+.meme { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: 2.5rem; padding-block: 3rem; border-bottom: 1px solid var(--line); }
+.orig { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 1.5rem); align-self: start; display: grid; gap: .75rem; }
+.orig h2 { font: 400 2.4rem/1 var(--display); text-transform: uppercase; margin: 0; }
+.source, .links { margin: 0; font-size: .9rem; color: var(--muted); }
+.survive { border-left: 3px solid var(--crimson); padding: .1rem 0 .1rem .9rem; display: grid; gap: .3rem; }
+.survive p:last-child { margin: 0; font-size: .95rem; }
+
+.stream { display: grid; gap: 2.5rem; min-width: 0; }
+.entry { display: grid; gap: .8rem; min-width: 0; }
+.entry-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: .4rem .8rem; }
+.no { font: 500 .8rem var(--mono); color: var(--crimson); font-variant-numeric: tabular-nums; }
+.entry h3 { font: 600 1.15rem/1.25 var(--body); margin: 0; }
+.pill { margin-left: auto; font: 500 .72rem var(--mono); letter-spacing: .04em; text-transform: uppercase; padding: .2rem .55rem; border-radius: 999px; }
+.pill.works { color: var(--ok); background: var(--ok-soft); }
+.pill.partly { color: var(--warn); background: var(--warn-soft); }
+.pill.missed { color: var(--bad); background: var(--bad-soft); }
+.shot { display: block; padding: 0; border: 1px solid var(--line); background: var(--panel); cursor: zoom-in; border-radius: 4px; overflow: hidden; width: 100%; }
+.shot img { display: block; width: 100%; height: auto; }
+.note { margin: 0; max-width: 40rem; }
+.meta { display: flex; flex-wrap: wrap; gap: .4rem; }
+.chip { font: .78rem var(--mono); color: var(--muted); border: 1px solid var(--line); padding: .15rem .5rem; border-radius: 3px; background: var(--panel); }
+details summary { cursor: pointer; font: 500 .85rem var(--body); color: var(--muted); width: fit-content; }
+details summary:hover { color: var(--crimson); }
+.prompt { margin: .5rem 0 0; font: .85rem/1.6 var(--mono); background: var(--panel); border: 1px solid var(--line); padding: .8rem 1rem; border-radius: 4px; max-width: 44rem; overflow-wrap: anywhere; }
+
+.after { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 2.5rem; padding-top: 3rem; }
+.after h2 { font: 400 2rem/1 var(--display); text-transform: uppercase; margin: 0 0 1rem; }
+.after ul { margin: 0; padding-left: 1.1rem; display: grid; gap: .7rem; }
+.pending { border: 2px dashed var(--line); border-radius: 6px; padding: 1.25rem; display: grid; gap: .6rem; align-content: start; }
+.pending p { margin: 0; }
+.credits { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: .85rem; color: var(--muted); display: grid; gap: .4rem; }
+.credits p { margin: 0; max-width: 50rem; }
+
+dialog { border: 0; padding: 0; background: transparent; max-width: min(96vw, 90rem); }
+dialog::backdrop { background: rgb(10 8 8 / .85); }
+dialog img { display: block; max-width: 100%; max-height: 88vh; width: auto; height: auto; margin: 0 auto; }
+dialog button { display: block; margin: .75rem auto 0; font: 500 .9rem var(--body); background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: .4rem 1rem; cursor: pointer; }
+
+@media (max-width: 52rem) {
+  .meme { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .orig { position: static; }
+  .orig .shot { max-width: 26rem; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<div class="wrap">
+  <header class="mast">
+    <p class="eyebrow">TDM 155AI · Week 4 · Remix a Meme · September 30, 2026</p>
+    <h1>16 remixes of <em>three</em> memes</h1>
+    <p class="lede">Isabella Andrade’s remixes for the Week 4 meme activity. Each template starts from the original and moves from a literal remix toward a bigger change. Attempts that missed are kept in order, with the prompt and model for each one.</p>
+    <ul class="facts">
+      <li><b>3</b> templates</li>
+      <li><b>16</b> generations</li>
+      <li><b>2</b> models via OpenRouter</li>
+      <li>Tool: <b>utils/generate-image.mjs</b></li>
+    </ul>
+    <nav class="jump" aria-label="Jump to a meme"><a href="#monkey">Monkey Puppet</a><a href="#disaster">Disaster Girl</a><a href="#fine">This Is Fine</a><a href="#notes">Observations</a></nav>
+  </header>
+
+  <section class="meme" id="monkey">
+    <aside class="orig">
+      <p class="eyebrow">One face, one reaction · Nos. 1–5</p>
+      <h2>Monkey Puppet</h2>
+      <button class="shot" type="button" data-full="img/orig-monkey.jpg" aria-label="View the original Monkey Puppet template full size">
+        <img src="img/orig-monkey.jpg" width="923" height="768" alt="The original Monkey Puppet template">
+      </button>
+      <p class="source">A monkey puppet from the Korean children’s show <i>Ding Dong Dang Kindergarten</i>, used as a two-panel reaction image.</p>
+      <p class="links"><a href="https://imgflip.com/memetemplate/148909805" target="_blank" rel="noopener">Imgflip template</a> · <a href="https://knowyourmeme.com/memes/awkward-look-monkey-puppet" target="_blank" rel="noopener">Know Your Meme</a></p>
+      <div class="survive">
+        <p class="eyebrow">What has to survive</p>
+        <p>The change between the panels: a glance, then a look away. The caption says what the puppet just saw.</p>
+      </div>
+    </aside>
+    <div class="stream">
+      <article class="entry" id="no-1">
+        <header class="entry-head">
+          <span class="no">No.&nbsp;1</span>
+          <h3>Sock puppet swap</h3>
+          <span class="pill partly">Partly works</span>
+        </header>
+        <button class="shot" type="button" data-full="img/a1.jpg" aria-label="View No. 1 full size">
+          <img src="img/a1.jpg" width="1200" height="994" alt="No. 1: Sock puppet swap" loading="lazy">
+        </button>
+        <p class="note">The layout, turtleneck, caption space and blur carried over. Both panels have the same gaze, so the glance away that makes the joke is gone.</p>
+        <div class="meta">
+          <code class="chip">google/gemini-2.5-flash-image</code>
+          <span class="chip ref">Reference: the original</span>
+        </div>
+        <details>
+          <summary>Prompt</summary>
+          <p class="prompt">Recreate this two-panel meme exactly: same composition, same awkward side-eye glance from left panel to right panel, same blurry TV-still look. Replace the red monkey puppet with an orange-and-white sock puppet with button eyes.</p>
+        </details>
+      </article>
+      <article class="entry" id="no-2">
+        <header class="entry-head">
+          <span class="no">No.&nbsp;2</span>
+          <h3>Fixing the glance</h3>
+          <span class="pill partly">Partly works</span>
+        </header>
+        <button class="shot" type="button" data-full="img/a2.jpg" aria-label="View No. 2 full size">
+          <img src="img/a2.jpg" width="1200" height="997" alt="No. 2: Fixing the glance" loading="lazy">
+        </button>
+        <p class="note">Asking for two clearly different panels worked: on the right the head turns and the eyes shift. Button eyes have no pupils, so the left-panel side-eye barely reads.</p>
+        <div class="meta">
+          <code class="chip">google/gemini-3-pro-image</code>
+          <span class="chip ref">Reference: the original</span>
+        </div>
+        <details>
+          <summary>Prompt</summary>
+          <p class="prompt">Remix this two-panel meme as an orange-and-white striped sock puppet with button eyes, keeping the exact layout, blurry TV-still look, teal turtleneck, and white caption space on top. The joke depends on the change between panels: LEFT panel, the puppet faces right with its eyes glancing sideways toward the viewer&#x27;s left in awkward side-eye. RIGHT panel, the puppet has turned its head further away and its eyes dart nervously to the opposite side, pretending it saw nothing. The two panels must be clearly different.</p>
+        </details>
+      </article>
+      <article class="entry" id="no-3">
+        <header class="entry-head">
+          <span class="no">No.&nbsp;3</span>
+          <h3>Sock puppet with caption</h3>
+          <span class="pill works">Works</span>
+        </header>
+        <button class="shot" type="button" data-full="img/a3.jpg" aria-label="View No. 3 full size">
+          <img src="img/a3.jpg" width="1200" height="997" alt="No. 3: Sock puppet with caption" loading="lazy">
+        </button>
+        <p class="note">Given No. 2 and told to change nothing else, the model left the panels alone and set the caption exactly. With a caption, the weak left-panel side-eye matters less.</p>
+        <div class="meta">
+          <code class="chip">google/gemini-3-pro-image</code>
+          <span class="chip ref">Reference: No. 2</span>
+        </div>
+        <details>
+          <summary>Prompt</summary>
+          <p class="prompt">Keep this image exactly as it is: the same two panels, the same striped sock puppet, and the same poses. Only add a meme caption in the empty white space at the top, in plain black sans-serif text, left-aligned like a tweet, spelled exactly: &quot;Seeing my friend doing something they said they wouldn&#x27;t do&quot;. Do not add any other text.</p>
+        </details>
+      </article>
+      <article class="entry" id="no-4">
+        <header class="entry-head">
+          <span class="no">No.&nbsp;4</span>
+          <h3>The original, captioned</h3>
+          <span class="pill works">Works</span>
+        </header>
+        <button class="shot" type="button" data-full="img/a4.jpg" aria-label="View No. 4 full size">
+          <img src="img/a4.jpg" width="1200" height="997" alt="No. 4: The original, captioned" loading="lazy">
+        </button>
+        <p class="note">The side-eye survives. The model still redrew the whole picture: the puppets sit slightly larger and the details shift. It also swapped in a curly apostrophe.</p>
+        <div class="meta">
+          <code class="chip">google/gemini-3-pro-image</code>
+          <span class="chip ref">Reference: the original</span>
+        </div>
+        <details>
+          <summary>Prompt</summary>
+          <p class="prompt">Keep this image exactly as it is: the same two panels, the same red monkey puppet, and the same poses, colors and blur. Only add a meme caption in the empty white space at the top, in plain black sans-serif text, left-aligned, spelled exactly: &quot;Seeing my friend doing something they said they wouldn&#x27;t do&quot;. Do not add any other text and do not change the puppet.</p>
+        </details>
+      </article>
+      <article class="entry" id="no-5">
+        <header class="entry-head">
+          <span class="no">No.&nbsp;5</span>
+          <h3>The longer caption</h3>
+          <span class="pill works">Works</span>
+        </header>
+        <button class="shot" type="button" data-full="img/a5.jpg" aria-label="View No. 5 full size">
+          <img src="img/a5.jpg" width="1200" height="997" alt="No. 5: The longer caption" loading="lazy">
+        </button>
+        <p class="note">The caption fits on four lines. The typeface changed from No. 4 without being asked. The added line says outright what the glance away already implies.</p>
+        <div class="meta">
+          <code class="chip">google/gemini-3-pro-image</code>
+          <span class="chip ref">Reference: the original</span>
+        </div>
+        <details>
+          <summary>Prompt</summary>
+          <p class="prompt">Keep this image exactly as it is: the same two panels, the same red monkey puppet, and the same poses, colors and blur. Only add a meme caption in the empty white space at the top, in plain black sans-serif text, left-aligned, sized so it all fits in the white space, spelled exactly: &quot;Seeing my friend doing something they said they wouldn&#x27;t do but I just gotta mind my own business&quot;. Do not add any other text and do not change the puppet.</p>
+        </details>
+      </article>
+    </div>
+  </section>
+  <section class="meme" id="disaster">
+    <aside class="orig">
+      <p class="eyebrow">Label the scene · Nos. 6–7</p>
+      <h2>Disaster Girl</h2>
+      <button class="shot" type="button" data-full="img/orig-disaster.jpg" aria-label="View the original Disaster Girl template full size">
+        <img src="img/orig-disaster.jpg" width="500" height="375" alt="The original Disaster Girl template">
+      </button>
+      <p class="source">Dave Roth’s photo of his daughter Zoë at a fire in Mebane, North Carolina. It became a meme around 2007.</p>
+      <p class="links"><a href="https://imgflip.com/memetemplate/97984" target="_blank" rel="noopener">Imgflip template</a> · <a href="https://knowyourmeme.com/memes/disaster-girl" target="_blank" rel="noopener">Know Your Meme</a></p>
+      <div class="survive">
+        <p class="eyebrow">What has to survive</p>
+        <p>The smirk in front of the fire. The labels cast the roles: the disaster, and the person quietly glad about it.</p>
+      </div>
+    </aside>
+    <div class="stream">
+      <article class="entry" id="no-6">
+        <header class="entry-head">
+          <span class="no">No.&nbsp;6</span>
+          <h3>Two labels</h3>
+          <span class="pill works">Works</span>
+        </header>
+        <button class="shot" type="button" data-full="img/b1.jpg" aria-label="View No. 6 full size">
+          <img src="img/b1.jpg" width="1200" height="896" alt="No. 6: Two labels" loading="lazy">
+        </button>
+        <p class="note">The house is the disaster and the girl is the one who benefits. The model chose all caps on its own, in the classic outlined meme style.</p>
+        <div class="meta">
+          <code class="chip">google/gemini-3-pro-image</code>
+          <span class="chip ref">Reference: the original</span>
+        </div>
+        <details>
+          <summary>Prompt</summary>
+          <p class="prompt">Keep this photo exactly as it is: the same girl, burning house, firefighters, fire truck, composition and colors. Only add two meme labels in bold white sans-serif text with a thin black outline, the classic label-meme style. Label 1, placed over the burning house, on two lines, spelled exactly: &quot;Harvard Under Bomb Threat&quot; then &quot;Classes getting cancelled&quot;. Label 2, placed small across the girl&#x27;s forehead, spelled exactly: &quot;Monday morning sleep in&quot;. Do not add any other text and do not change the girl&#x27;s face or smirk.</p>
+        </details>
+      </article>
+      <article class="entry" id="no-7">
+        <header class="entry-head">
+          <span class="no">No.&nbsp;7</span>
+          <h3>Joined with “and”</h3>
+          <span class="pill works">Works</span>
+        </header>
+        <button class="shot" type="button" data-full="img/b2.jpg" aria-label="View No. 7 full size">
+          <img src="img/b2.jpg" width="1200" height="896" alt="No. 7: Joined with “and”" loading="lazy">
+        </button>
+        <p class="note">Regenerated from the original photo instead of editing No. 6. The word “and” turns two separate labels into one chain of events.</p>
+        <div class="meta">
+          <code class="chip">google/gemini-3-pro-image</code>
+          <span class="chip ref">Reference: the original</span>
+        </div>
+        <details>
+          <summary>Prompt</summary>
+          <p class="prompt">Keep this photo exactly as it is: the same girl, burning house, firefighters, fire truck, composition and colors. Only add two meme labels in bold white all-caps sans-serif text with a thin black outline, the classic label-meme style. Label 1, placed over the burning house, on two lines, spelled exactly: &quot;HARVARD UNDER BOMB THREAT&quot; then &quot;AND CLASSES GETTING CANCELLED&quot;. Label 2, placed small across the girl&#x27;s forehead, spelled exactly: &quot;MONDAY MORNING SLEEP IN&quot;. Do not add any other text and do not change the girl&#x27;s face or smirk.</p>
+        </details>
+      </article>
+    </div>
+  </section>
+  <section class="meme" id="fine">
+    <aside class="orig">
+      <p class="eyebrow">One face, one reaction · Nos. 8–16</p>
+      <h2>This Is Fine</h2>
+      <button class="shot" type="button" data-full="img/orig-fine.jpg" aria-label="View the original This Is Fine template full size">
+        <img src="img/orig-fine.jpg" width="580" height="282" alt="The original This Is Fine template">
+      </button>
+      <p class="source">The opening panels of K.C. Green’s <i>Gunshow</i> comic “On Fire” (2013). It spread as a meme in 2016.</p>
+      <p class="links"><a href="https://imgflip.com/memetemplate/55311130" target="_blank" rel="noopener">Imgflip template</a> · <a href="https://knowyourmeme.com/memes/this-is-fine" target="_blank" rel="noopener">Know Your Meme</a></p>
+      <div class="survive">
+        <p class="eyebrow">What has to survive</p>
+        <p>The calm line and the fire, together. Nos. 10 to 16 keep the Harvard version’s caption, hoodie and 11:58 deadline, and change the medium.</p>
+      </div>
+    </aside>
+    <div class="stream">
+      <article class="entry" id="no-8">
+        <header class="entry-head">
+          <span class="no">No.&nbsp;8</span>
+          <h3>Harvard, first try</h3>
+          <span class="pill missed">Missed</span>
+        </header>
+        <button class="shot" type="button" data-full="img/c1.jpg" aria-label="View No. 8 full size">
+          <img src="img/c1.jpg" width="1200" height="580" alt="No. 8: Harvard, first try" loading="lazy">
+        </button>
+        <p class="note">The caption, laid over the art, covers the second “This is fine.” bubble. Without that line the joke falls apart.</p>
+        <div class="meta">
+          <code class="chip">google/gemini-3-pro-image</code>
+          <span class="chip ref">Reference: the original</span>
+        </div>
+        <details>
+          <summary>Prompt</summary>
+          <p class="prompt">Remix this &#x27;This Is Fine&#x27; meme, keeping the same cartoon style, the same dog with the same calm smile, and the room on fire. Changes: the dog wears a crimson Harvard hoodie and sits at a cluttered library study desk with an open laptop, a towering stack of empty coffee cups, and a crumpled problem set. On the laptop screen, a clock reads 11:58 PM next to a red &#x27;DUE 11:59 PM&#x27; banner. The dog&#x27;s speech bubble says exactly: &quot;This is fine.&quot; Add a meme caption in bold white Impact-style text with a black outline across the top, spelled exactly: &quot;ME MAKING MEMES FOR CLASS CREDIT&quot;. Do not add any other text.</p>
+        </details>
+      </article>
+      <article class="entry" id="no-9">
+        <header class="entry-head">
+          <span class="no">No.&nbsp;9</span>
+          <h3>Harvard, caption strip</h3>
+          <span class="pill works">Works</span>
+        </header>
+        <button class="shot" type="button" data-full="img/c2.jpg" aria-label="View No. 9 full size">
+          <img src="img/c2.jpg" width="1200" height="580" alt="No. 9: Harvard, caption strip" loading="lazy">
+        </button>
+        <p class="note">A separate white strip above the panels fixed it. The laptop faces away, so the clock floats beside it, and the problem set is scribble.</p>
+        <div class="meta">
+          <code class="chip">google/gemini-3-pro-image</code>
+          <span class="chip ref">Reference: the original</span>
+        </div>
+        <details>
+          <summary>Prompt</summary>
+          <p class="prompt">Remix this two-panel &#x27;This Is Fine&#x27; meme, keeping the same cartoon style, the same dog with the same calm smile, and the room on fire in both panels. Changes: the dog wears a crimson Harvard hoodie and sits at a cluttered library study desk with an open laptop, a towering stack of empty coffee cups, and a crumpled problem set. On the laptop screen, a clock reads 11:58 PM next to a red &#x27;DUE 11:59 PM&#x27; banner. The dog&#x27;s speech bubble in the right panel says exactly: &quot;This is fine.&quot; Add a separate solid white strip ABOVE both panels (extend the canvas upward; do not cover any part of the panels) containing a caption in bold black sans-serif text, spelled exactly: &quot;Me making memes for class credit&quot;. Do not add any other text.</p>
+        </details>
+      </article>
+      <article class="entry" id="no-10">
+        <header class="entry-head">
+          <span class="no">No.&nbsp;10</span>
+          <h3>Photorealistic</h3>
+          <span class="pill partly">Partly works</span>
+        </header>
+        <button class="shot" type="button" data-full="img/c3.jpg" aria-label="View No. 10 full size">
+          <img src="img/c3.jpg" width="1200" height="654" alt="No. 10: Photorealistic" loading="lazy">
+        </button>
+        <p class="note">A real dog looks worried, not calm. The irony depends on the cartoon dog’s blank contentment, so this one reads as sad.</p>
+        <div class="meta">
+          <code class="chip">google/gemini-3-pro-image</code>
+          <span class="chip ref">Reference: No. 9</span>
+        </div>
+        <details>
+          <summary>Prompt</summary>
+          <p class="prompt">Remix this meme as a photorealistic photograph: a real dog, a real burning dorm study room, cinematic lighting, shallow depth of field. Keep the same two-panel layout, the same white strip on top with the caption spelled exactly &quot;Me making memes for class credit&quot; in bold black sans-serif, and the same joke: a dog in a crimson Harvard hoodie calmly sitting at a study desk with coffee cups, a laptop and a problem set while the room burns, a sign reading DUE 11:59 PM next to a clock at 11:58 PM, and in the right panel a close-up of the dog with a speech bubble saying exactly &quot;This is fine.&quot; Do not add any other text.</p>
+        </details>
+      </article>
+      <article class="entry" id="no-11">
+        <header class="entry-head">
+          <span class="no">No.&nbsp;11</span>
+          <h3>Sock puppets</h3>
+          <span class="pill works">Works</span>
+        </header>
+        <button class="shot" type="button" data-full="img/c4.jpg" aria-label="View No. 11 full size">
+          <img src="img/c4.jpg" width="1200" height="654" alt="No. 11: Sock puppets" loading="lazy">
+        </button>
+        <p class="note">Felt flames, a cardboard set and button eyes. Every element made it through, down to the cardboard clock at 11:58.</p>
+        <div class="meta">
+          <code class="chip">google/gemini-3-pro-image</code>
+          <span class="chip ref">Reference: No. 9</span>
+        </div>
+        <details>
+          <summary>Prompt</summary>
+          <p class="prompt">Remix this meme with handmade sock puppets: the dog is a brown sock puppet with button eyes and a felt hat, the flames are cut orange felt, the set is a cardboard puppet stage. Keep the same two-panel layout, the same white strip on top with the caption spelled exactly &quot;Me making memes for class credit&quot; in bold black sans-serif, and the same joke: a dog in a crimson Harvard hoodie calmly sitting at a study desk with coffee cups, a laptop and a problem set while the room burns, a sign reading DUE 11:59 PM next to a clock at 11:58 PM, and in the right panel a close-up of the dog with a speech bubble saying exactly &quot;This is fine.&quot; Do not add any other text.</p>
+        </details>
+      </article>
+      <article class="entry" id="no-12">
+        <header class="entry-head">
+          <span class="no">No.&nbsp;12</span>
+          <h3>Claymation</h3>
+          <span class="pill works">Works</span>
+        </header>
+        <button class="shot" type="button" data-full="img/c5.jpg" aria-label="View No. 12 full size">
+          <img src="img/c5.jpg" width="1200" height="580" alt="No. 12: Claymation" loading="lazy">
+        </button>
+        <p class="note">Changes the material and almost nothing else. The composition is a near copy of No. 9.</p>
+        <div class="meta">
+          <code class="chip">google/gemini-3-pro-image</code>
+          <span class="chip ref">Reference: No. 9</span>
+        </div>
+        <details>
+          <summary>Prompt</summary>
+          <p class="prompt">Remix this meme as claymation stop-motion in the style of a handmade plasticine animation: clay dog with thumbprint texture, clay flames, clay coffee cups. Keep the same two-panel layout, the same white strip on top with the caption spelled exactly &quot;Me making memes for class credit&quot; in bold black sans-serif, and the same joke: a dog in a crimson Harvard hoodie calmly sitting at a study desk with coffee cups, a laptop and a problem set while the room burns, a sign reading DUE 11:59 PM next to a clock at 11:58 PM, and in the right panel a close-up of the dog with a speech bubble saying exactly &quot;This is fine.&quot; Do not add any other text.</p>
+        </details>
+      </article>
+      <article class="entry" id="no-13">
+        <header class="entry-head">
+          <span class="no">No.&nbsp;13</span>
+          <h3>Renaissance oil painting</h3>
+          <span class="pill works">Works</span>
+        </header>
+        <button class="shot" type="button" data-full="img/c6.jpg" aria-label="View No. 13 full size">
+          <img src="img/c6.jpg" width="1200" height="654" alt="No. 13: Renaissance oil painting" loading="lazy">
+        </button>
+        <p class="note">Gilded frames, a golden retriever, and a quill beside a CRT computer. The mismatched eras add a second joke.</p>
+        <div class="meta">
+          <code class="chip">google/gemini-3-pro-image</code>
+          <span class="chip ref">Reference: No. 9</span>
+        </div>
+        <details>
+          <summary>Prompt</summary>
+          <p class="prompt">Remix this meme as a dramatic Renaissance oil painting with chiaroscuro lighting, varnish cracks and a gilded frame around each panel; the dog is painted like a noble portrait subject. Keep the same two-panel layout, the same white strip on top with the caption spelled exactly &quot;Me making memes for class credit&quot; in bold black sans-serif, and the same joke: a dog in a crimson Harvard hoodie calmly sitting at a study desk with coffee cups, a laptop and a problem set while the room burns, a sign reading DUE 11:59 PM next to a clock at 11:58 PM, and in the right panel a close-up of the dog with a speech bubble saying exactly &quot;This is fine.&quot; Do not add any other text.</p>
+        </details>
+      </article>
+      <article class="entry" id="no-14">
+        <header class="entry-head">
+          <span class="no">No.&nbsp;14</span>
+          <h3>Pixel art, try 1</h3>
+          <span class="pill missed">Missed</span>
+        </header>
+        <button class="shot" type="button" data-full="img/c7.jpg" aria-label="View No. 14 full size">
+          <img src="img/c7.jpg" width="1200" height="580" alt="No. 14: Pixel art, try 1" loading="lazy">
+        </button>
+        <p class="note">With No. 9 as the reference, the model kept the smooth cartoon and only changed the fonts.</p>
+        <div class="meta">
+          <code class="chip">google/gemini-3-pro-image</code>
+          <span class="chip ref">Reference: No. 9</span>
+        </div>
+        <details>
+          <summary>Prompt</summary>
+          <p class="prompt">Remix this meme as retro 16-bit pixel art like a 1990s video game, with a limited color palette, animated-looking pixel flames, and pixel font for the caption and speech bubble. Keep the same two-panel layout, the same white strip on top with the caption spelled exactly &quot;Me making memes for class credit&quot; in bold black sans-serif, and the same joke: a dog in a crimson Harvard hoodie calmly sitting at a study desk with coffee cups, a laptop and a problem set while the room burns, a sign reading DUE 11:59 PM next to a clock at 11:58 PM, and in the right panel a close-up of the dog with a speech bubble saying exactly &quot;This is fine.&quot; Do not add any other text.</p>
+        </details>
+      </article>
+      <article class="entry" id="no-15">
+        <header class="entry-head">
+          <span class="no">No.&nbsp;15</span>
+          <h3>Pixel art, try 2</h3>
+          <span class="pill missed">Missed</span>
+        </header>
+        <button class="shot" type="button" data-full="img/c8.jpg" aria-label="View No. 15 full size">
+          <img src="img/c8.jpg" width="1200" height="580" alt="No. 15: Pixel art, try 2" loading="lazy">
+        </button>
+        <p class="note">A stronger style prompt with the same reference turned the speech bubble into a game dialogue box and left the rest alone.</p>
+        <div class="meta">
+          <code class="chip">google/gemini-3-pro-image</code>
+          <span class="chip ref">Reference: No. 9</span>
+        </div>
+        <details>
+          <summary>Prompt</summary>
+          <p class="prompt">Completely redraw this meme as chunky low-resolution 16-bit video game pixel art, like a Super Nintendo RPG screenshot: large visible square pixels everywhere, no smooth lines or gradients, a limited 32-color palette, blocky pixel flames, and a blocky pixel dog sprite in a crimson Harvard hoodie at a pixel desk with coffee cups and a laptop, next to a pixel sign DUE 11:59 PM and a pixel clock at 11:58 PM. Keep the two-panel layout: in the right panel, a close-up pixel dog sprite with a retro RPG dialogue box saying exactly &quot;This is fine.&quot; Above both panels, a solid white strip with the caption in black pixel font spelled exactly &quot;Me making memes for class credit&quot;. Do not add any other text.</p>
+        </details>
+      </article>
+      <article class="entry" id="no-16">
+        <header class="entry-head">
+          <span class="no">No.&nbsp;16</span>
+          <h3>Pixel art, try 3</h3>
+          <span class="pill works">Works</span>
+        </header>
+        <button class="shot" type="button" data-full="img/c9.jpg" aria-label="View No. 16 full size">
+          <img src="img/c9.jpg" width="1200" height="654" alt="No. 16: Pixel art, try 3" loading="lazy">
+        </button>
+        <p class="note">With no reference image, the model drew the scene from scratch as real 16-bit pixel art, with an RPG dialogue box.</p>
+        <div class="meta">
+          <code class="chip">google/gemini-3-pro-image</code>
+          <span class="chip ref">No reference image</span>
+        </div>
+        <details>
+          <summary>Prompt</summary>
+          <p class="prompt">The &#x27;This Is Fine&#x27; meme redrawn as chunky low-resolution 16-bit video game pixel art, like a Super Nintendo RPG screenshot: large visible square pixels everywhere, no smooth lines, a limited palette. Two panels side by side. Left panel: a pixel sprite of a cartoon dog wearing a small hat and a crimson Harvard hoodie, sitting calmly at a pixel desk with a laptop and empty coffee cups while pixel flames fill the room, a pixel sign reading DUE 11:59 PM and a pixel clock reading 11:58 PM. Right panel: close-up of the smiling dog sprite with a retro RPG dialogue box saying exactly &quot;This is fine.&quot; Above both panels, a solid white strip with a black pixel-font caption spelled exactly &quot;Me making memes for class credit&quot;. No other text.</p>
+        </details>
+      </article>
+    </div>
+  </section>
+
+  <section class="after" id="notes">
+    <div>
+      <h2>Observations</h2>
+      <ul>
+        <li><b>Reference images hold the layout in place.</b> That helped when I only wanted to add a caption, and it got in the way of a change of style: pixel art only worked once I dropped the reference (Nos. 14 to 16).</li>
+        <li><b>“Keep it exactly as it is” still redraws everything.</b> The captioned originals (Nos. 4 and 5) are close but not identical, and the typeface changed between them without being asked.</li>
+        <li><b>Captions come out right; small text doesn’t.</b> Every caption I asked for was spelled correctly. Incidental text, like the problem set in the This Is Fine versions, turned into scribble.</li>
+        <li><b>Medium changes mood.</b> The sock puppet, clay and painted versions keep the joke. The photorealistic dog looks worried, and the joke turns sad.</li>
+        <li><b>Each meme has one thing that can’t change.</b> For Monkey Puppet it is the glance between panels (lost in No. 1); for This Is Fine it is the second speech bubble (covered in No. 8).</li>
+      </ul>
+    </div>
+    <div class="pending">
+      <p class="eyebrow">Still to add</p>
+      <p><b>One-shot chat attempt.</b> A single prompt in a chat app, with no reference image, to compare with the OpenRouter versions above.</p>
+      <p><b>Best version.</b> Which remix works best, and whether any of them stopped being recognizable as the original.</p>
+    </div>
+  </section>
+
+  <footer class="credits">
+    <p>Templates via Imgflip. Monkey Puppet: <i>Ding Dong Dang Kindergarten</i>. Disaster Girl: photo by Dave Roth. This Is Fine: K.C. Green, <i>Gunshow</i>. Remixes generated with Google Gemini image models (<code>google/gemini-2.5-flash-image</code>, <code>google/gemini-3-pro-image</code>) through OpenRouter.</p>
+    <p>Captions and prompts by Isabella Andrade, with help from Claude Code for running the scripts and building this page.</p>
+  </footer>
+</div>
+
+<dialog id="viewer" aria-label="Full-size image">
+  <img id="viewer-img" alt="">
+  <button type="button" id="viewer-close">Close</button>
+</dialog>
+
+<script>
+(() => {
+  const dlg = document.getElementById("viewer"), img = document.getElementById("viewer-img");
+  document.querySelectorAll(".shot").forEach(b => b.addEventListener("click", () => {
+    const inner = b.querySelector("img");
+    img.src = b.dataset.full; img.alt = inner ? inner.alt : "";
+    if (dlg.showModal) dlg.showModal();
+  }));
+  document.getElementById("viewer-close").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+})();
+</script>
